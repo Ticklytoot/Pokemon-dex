@@ -85,3 +85,14 @@ input:focus,button:focus-visible { outline:3px dashed var(--red); outline-offset
 .tog[aria-pressed="true"] { background:var(--green); color:var(--ink); }
 .tog:active { transform:translateY(3px); box-shadow:none; }
 @media (max-width:620px) { .brand { margin-left:0; width:100%; order:5; } }
+
+/* ---------- mini game ---------- */
+[hidden] { display:none !important; }
+.game { margin-top:16px; text-align:center; }
+#game-art { height:210px; display:flex; align-items:center; justify-content:center; }
+#game-img { max-height:200px; max-width:100%; filter:brightness(0); transition:filter .6s; }
+#game-art.revealed #game-img { filter:none; }
+#game-stats { display:flex; gap:6px; justify-content:center; margin:6px 0; }
+#game-msg { min-height:1.4em; margin:6px 0 10px; }
+.game form { justify-content:center; }
+.game input { max-width:260px; }
