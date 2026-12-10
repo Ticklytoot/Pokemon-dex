@@ -179,3 +179,15 @@ input:focus,button:focus-visible { outline:3px dashed var(--red); outline-offset
   .bezel-top span:last-child { display:none; } .logo b { font-size:1rem; }
 }
 @media (prefers-reduced-motion:reduce) { .boot span { animation:none; } }
+
+/* ---------- screen tabs ---------- */
+.tabs { display:flex; gap:6px; margin:0 0 14px; padding:0 2px 6px; overflow-x:auto; position:relative; z-index:2; }
+.tab { flex:none; padding:8px 12px; font-size:.55rem; background:var(--lcd-light); box-shadow:2px 2px 0 var(--ink); }
+.tab[aria-selected="true"] { background:var(--ink); color:var(--lcd); }
+.lcd[data-tab="team"]   [data-screen]:not([data-screen="team"]),
+.lcd[data-tab="stats"]  [data-screen]:not([data-screen="stats"]),
+.lcd[data-tab="types"]  [data-screen]:not([data-screen="types"]),
+.lcd[data-tab="battle"] [data-screen]:not([data-screen="battle"]),
+.lcd[data-tab="guess"]  [data-screen]:not([data-screen="guess"]) { display:none; }
+.battle, .game { margin-top:0; }
+.panels { margin-top:0; }
