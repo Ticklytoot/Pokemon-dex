@@ -195,17 +195,17 @@ const g = svg.append("g").attr("transform", `translate(${CENTER},${CENTER})`);
 // background rings and spokes
 [50, 100, 150].forEach((v) => g.append("polygon")
   .attr("points", STATS.map((_, i) => pos(i, v).join(",")).join(" "))
-  .attr("fill", v === 150 ? "#fff7fc" : "none").attr("stroke", "#d4b8f5").attr("stroke-width", 2));
+  .attr("fill", v === 150 ? "#fbf3e4" : "none").attr("stroke", "#d9c3a6").attr("stroke-width", 2));
 STATS.forEach(([, label], i) => {
   const [x, y] = pos(i, MAX_STAT);
-  g.append("line").attr("x2", x).attr("y2", y).attr("stroke", "#d4b8f5").attr("stroke-width", 2);
+  g.append("line").attr("x2", x).attr("y2", y).attr("stroke", "#d9c3a6").attr("stroke-width", 2);
   const [lx, ly] = pos(i, MAX_STAT + 22);
   g.append("text").attr("x", lx).attr("y", ly).attr("text-anchor", "middle").attr("dominant-baseline", "middle")
-    .attr("font-size", 20).attr("fill", "#2d1b5e").text(label);
+    .attr("font-size", 20).attr("fill", "#4a3540").text(label);
 });
 
-const area = g.append("path").attr("fill", "#FF6082").attr("fill-opacity", 0.4)
-  .attr("stroke", "#2d1b5e").attr("stroke-width", 3).attr("stroke-linejoin", "round").attr("d", shape(STATS.map(() => 0)));
+const area = g.append("path").attr("fill", "#e0675f").attr("fill-opacity", 0.4)
+  .attr("stroke", "#4a3540").attr("stroke-width", 3).attr("stroke-linejoin", "round").attr("d", shape(STATS.map(() => 0)));
 const dotLayer = g.append("g");
 
 function renderRadar() {
@@ -213,7 +213,7 @@ function renderRadar() {
   area.transition().duration(600).attr("d", shape(values));
 
   dotLayer.selectAll("circle").data(values).join((enter) => {
-    const c = enter.append("circle").attr("r", 6).attr("fill", "#fff").attr("stroke", "#2d1b5e").attr("stroke-width", 3)
+    const c = enter.append("circle").attr("r", 6).attr("fill", "#fff").attr("stroke", "#4a3540").attr("stroke-width", 3)
       .attr("cx", 0).attr("cy", 0);
     c.append("title");
     return c;
@@ -260,7 +260,7 @@ function update() {
   renderGrid();
   renderBattle();
   updateGameLock();
-  $("tab-team").textContent = "TEAM " + team.length + "/" + MAX_TEAM;
+  $("hud-team").textContent = team.length + "/" + MAX_TEAM;
 }
 
 $("add-form").addEventListener("submit", (e) => {
@@ -279,10 +279,12 @@ const TABS = ["team", "stats", "types", "battle", "guess"];
 const activeTab = () => $("lcd").dataset.tab;
 function showTab(name) {
   $("lcd").dataset.tab = name;
+  $("lcd").scrollTop = 0;
   TABS.forEach((t) => $("tab-" + t).setAttribute("aria-selected", String(t === name)));
   try { localStorage.setItem("teamup-tab", name); } catch (e) { /* storage may be blocked */ }
 }
 TABS.forEach((t) => $("tab-" + t).addEventListener("click", () => showTab(t)));
+$("help-btn").addEventListener("click", () => { $("help").hidden = !$("help").hidden; });
 try {
   const saved = localStorage.getItem("teamup-tab");
   if (TABS.includes(saved)) showTab(saved);
@@ -340,6 +342,7 @@ function memberFrom(p) {
 const typeBadges = (m) => m.types.map((t) => `<span class="type" style="background:${TYPE_COLORS[t]}">${t}</span>`).join("");
 
 function renderBattle() {
+  $("hud-wins").textContent = battle.wins;
   battle.sel = Math.max(0, Math.min(battle.sel, team.length - 1));
   const foe = battle.foe, ally = team[battle.sel];
   if (battle.state === "choose" || battle.state === "loading") {
@@ -434,8 +437,6 @@ $("battle-next").addEventListener("click", newFoe);
 $("dpad-left").addEventListener("click", () => nav(-1));
 $("dpad-right").addEventListener("click", () => nav(1));
 $("dpad-mid").addEventListener("click", () => { if (activeTab() === "battle") fight(); else showTab("battle"); });
-$("dpad-up").addEventListener("click", () => window.scrollBy({ top: -260, behavior: "smooth" }));
-$("dpad-down").addEventListener("click", () => window.scrollBy({ top: 260, behavior: "smooth" }));
 document.addEventListener("keydown", (e) => {
   if (/INPUT|TEXTAREA/.test(e.target.tagName)) return; // don't steal arrows while typing
   if (e.key === "ArrowLeft") nav(-1);
@@ -454,6 +455,7 @@ const norm = (t) => String(t).toLowerCase().replace(/[^a-z0-9]/g, "");
 const gameText = (t) => { $("game-msg").textContent = t; };
 
 function gameStats() {
+  $("hud-best").textContent = game.best;
   $("game-stats").innerHTML = `<span class="chip">Score <b>${game.score}</b></span>` +
     `<span class="chip">Streak <b>${game.streak}</b></span><span class="chip">Best <b>${game.best}</b></span>`;
 }
