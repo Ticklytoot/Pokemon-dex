@@ -14,20 +14,8 @@
       <span class="lens" aria-hidden="true"></span>
       <span class="dot r" aria-hidden="true"></span><span class="dot y" aria-hidden="true"></span><span class="dot g" aria-hidden="true"></span>
       <span class="brand">TEAM UP!</span>
+      <div class="audio">
+        <button type="button" id="music-btn" class="tog" aria-pressed="false">♪ MUSIC</button>
+        <button type="button" id="sfx-btn" class="tog" aria-pressed="true">SFX</button>
+      </div>
     </div>
-
-    <div class="bezel">
-      <div class="lcd">
-        <div class="boot" aria-hidden="true">BOOTING POKéDEX…</div>
-
-        <h1>Team builder</h1>
-        <p class="tagline">Pick up to 6 Pokémon and see how well they work together.</p>
-
-        <form id="add-form">
-          <input id="search" type="text" placeholder="Name or number, e.g. eevee" aria-label="Pokémon name or number">
-          <button type="submit" class="btn-add">ADD</button>
-          <button type="button" id="random" class="btn-random">RANDOM</button>
-        </form>
-        <p id="status" role="status"></p>
-
-        <section id="team" aria-label="Your team"></section>
