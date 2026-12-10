@@ -74,7 +74,7 @@ function sfx(kind) {
   if (!audio.sfx) return;
   try {
     const c = audioCtx(), t = c.currentTime;
-    const notes = { add: [76, 83], remove: [76, 64], error: [52, 48] }[kind] || [72];
+    const notes = { add: [76, 83], remove: [76, 64], error: [52, 48], win: [72, 76, 79, 84], lose: [55, 52, 48] }[kind] || [72];
     notes.forEach((n, i) => tone(hz(n), t + i * 0.09, 0.12, "square", 0.07));
   } catch (e) { /* audio not supported, ignore */ }
 }
@@ -173,17 +173,17 @@ const g = svg.append("g").attr("transform", `translate(${CENTER},${CENTER})`);
 // background rings and spokes
 [50, 100, 150].forEach((v) => g.append("polygon")
   .attr("points", STATS.map((_, i) => pos(i, v).join(",")).join(" "))
-  .attr("fill", v === 150 ? "#e3f0d9" : "none").attr("stroke", "#8fae8c").attr("stroke-width", 2));
+  .attr("fill", v === 150 ? "#fff7fc" : "none").attr("stroke", "#d4b8f5").attr("stroke-width", 2));
 STATS.forEach(([, label], i) => {
   const [x, y] = pos(i, MAX_STAT);
-  g.append("line").attr("x2", x).attr("y2", y).attr("stroke", "#8fae8c").attr("stroke-width", 2);
+  g.append("line").attr("x2", x).attr("y2", y).attr("stroke", "#d4b8f5").attr("stroke-width", 2);
   const [lx, ly] = pos(i, MAX_STAT + 22);
   g.append("text").attr("x", lx).attr("y", ly).attr("text-anchor", "middle").attr("dominant-baseline", "middle")
-    .attr("font-size", 20).attr("fill", "#1d2b24").text(label);
+    .attr("font-size", 20).attr("fill", "#2d1b5e").text(label);
 });
 
-const area = g.append("path").attr("fill", "#d10f2e").attr("fill-opacity", 0.4)
-  .attr("stroke", "#1d2b24").attr("stroke-width", 3).attr("stroke-linejoin", "round").attr("d", shape(STATS.map(() => 0)));
+const area = g.append("path").attr("fill", "#FF6082").attr("fill-opacity", 0.4)
+  .attr("stroke", "#2d1b5e").attr("stroke-width", 3).attr("stroke-linejoin", "round").attr("d", shape(STATS.map(() => 0)));
 const dotLayer = g.append("g");
 
 function renderRadar() {
@@ -191,7 +191,7 @@ function renderRadar() {
   area.transition().duration(600).attr("d", shape(values));
 
   dotLayer.selectAll("circle").data(values).join((enter) => {
-    const c = enter.append("circle").attr("r", 6).attr("fill", "#fff").attr("stroke", "#1d2b24").attr("stroke-width", 3)
+    const c = enter.append("circle").attr("r", 6).attr("fill", "#fff").attr("stroke", "#2d1b5e").attr("stroke-width", 3)
       .attr("cx", 0).attr("cy", 0);
     c.append("title");
     return c;
@@ -248,6 +248,97 @@ $("team").addEventListener("click", (e) => {
   if (btn) { sfx("remove"); team.splice(Number(btn.dataset.i), 1); setStatus(""); update(); }
 });
 
+
+// ---------- mini game: Who's That Pokemon? ----------
+const game = { p: null, tries: 0, over: true, score: 0, streak: 0, best: 0, round: 0 };
+try { game.best = Number(localStorage.getItem("teamup-best")) || 0; } catch (e) { /* storage may be blocked */ }
+
+// "Mr. Mime" -> "mrmime", so spaces, dots and dashes don't matter when guessing
+const norm = (t) => String(t).toLowerCase().replace(/[^a-z0-9]/g, "");
+const gameText = (t) => { $("game-msg").textContent = t; };
+
+function gameStats() {
+  $("game-stats").innerHTML = `<span class="chip">Score <b>${game.score}</b></span>` +
+    `<span class="chip">Streak <b>${game.streak}</b></span><span class="chip">Best <b>${game.best}</b></span>`;
+}
+
+function gameButtons() {
+  $("game-go").hidden = game.over;
+  $("game-guess").hidden = game.over;
+  $("game-skip").hidden = game.over;
+  $("game-next").hidden = !game.over;
+  $("game-add").hidden = !(game.over && game.p);
+}
+
+async function newRound() {
+  const token = ++game.round; // ignore old responses if the player clicks NEXT quickly
+  game.p = null; game.over = true; game.tries = 0;
+  $("game-art").classList.remove("revealed");
+  $("game-img").hidden = true;
+  gameText("Loading a mystery Pokémon…");
+  gameButtons();
+  try {
+    const p = await api("pokemon/" + (Math.floor(Math.random() * MAX_POKEMON) + 1));
+    if (token !== game.round) return;
+    game.p = { id: p.id, name: p.name, shown: p.name.replace(/-/g, " "), types: p.types.map((t) => t.type.name) };
+    $("game-img").src = p.sprites.other["official-artwork"].front_default || p.sprites.front_default;
+    $("game-img").hidden = false;
+    game.over = false;
+    gameText("Who's that Pokémon? Type your guess!");
+    gameButtons();
+    $("game-guess").focus({ preventScroll: true });
+  } catch (err) {
+    if (token === game.round) { game.p = null; gameText("Couldn't load a Pokémon. Press NEXT to try again."); gameButtons(); }
+  }
+}
+
+function endRound(won, points) {
+  game.over = true;
+  $("game-art").classList.add("revealed");
+  if (won) {
+    game.score += points; game.streak++;
+    if (game.score > game.best) {
+      game.best = game.score;
+      try { localStorage.setItem("teamup-best", game.best); } catch (e) { /* ignore */ }
+    }
+    sfx("win");
+    gameText(`Yes! It's ${game.p.shown}! +${points} points`);
+  } else {
+    game.streak = 0;
+    sfx("lose");
+    gameText(`It was ${game.p.shown}!`);
+  }
+  gameStats();
+  gameButtons();
+}
+
+$("game-form").addEventListener("submit", (e) => {
+  e.preventDefault();
+  if (game.over || !game.p) return;
+  const guess = norm($("game-guess").value);
+  if (!guess) return;
+  $("game-guess").value = "";
+  // accept the full name, or the part before a dash (e.g. "deoxys" for "deoxys-normal")
+  if (guess === norm(game.p.name) || guess === norm(game.p.name.split("-")[0])) return endRound(true, 3 - game.tries);
+  game.tries++;
+  if (game.tries >= 3) return endRound(false);
+  sfx("error");
+  gameText(game.tries === 1
+    ? `Not quite! Hint: it's a ${game.p.types.join(" / ")} type.`
+    : `Not quite! It starts with "${game.p.shown[0].toUpperCase()}" and has ${game.p.shown.replace(/[^a-z]/gi, "").length} letters.`);
+});
+
+$("game-skip").addEventListener("click", () => { if (game.p && !game.over) endRound(false); });
+$("game-next").addEventListener("click", newRound);
+$("game-add").addEventListener("click", async () => {
+  if (!game.p) return;
+  if (team.length >= MAX_TEAM) return gameText("Your team is full! Remove someone first.");
+  await addPokemon(game.p.id);
+  if (team.some((m) => m.id === game.p.id)) gameText(game.p.shown + " joined your team!");
+});
+
+gameStats();
+newRound();
 
 // ---------- handheld buttons ----------
 $("btn-a").addEventListener("click", () => addPokemon(Math.floor(Math.random() * MAX_POKEMON) + 1)); // A: add random
