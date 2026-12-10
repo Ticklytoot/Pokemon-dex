@@ -74,7 +74,7 @@ function sfx(kind) {
   if (!audio.sfx) return;
   try {
     const c = audioCtx(), t = c.currentTime;
-    const notes = { add: [76, 83], remove: [76, 64], error: [52, 48], win: [72, 76, 79, 84], lose: [55, 52, 48] }[kind] || [72];
+    const notes = { add: [76, 83], remove: [76, 64], error: [52, 48], hit: [57], win: [72, 76, 79, 84], lose: [55, 52, 48] }[kind] || [72];
     notes.forEach((n, i) => tone(hz(n), t + i * 0.09, 0.12, "square", 0.07));
   } catch (e) { /* audio not supported, ignore */ }
 }
@@ -236,6 +236,7 @@ function update() {
   renderTeam();
   renderRadar();
   renderGrid();
+  updateGameLock();
 }
 
 $("add-form").addEventListener("submit", (e) => {
@@ -249,8 +250,160 @@ $("team").addEventListener("click", (e) => {
 });
 
 
+// ---------- team test: battle a wild Pokemon ----------
+const battle = { foe: null, sel: 0, state: "loading", wins: 0, losses: 0, streak: 0, round: 0 };
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const typesReady = () => Object.keys(typeData).length >= TYPES.length;
+const fmt = (n) => "x" + n;
+
+// <sim>
+// Best damage multiplier one Pokemon can get against another using its own types.
+const best = (att, def) => Math.max(...att.types.map((t) => multiplier(t, def)));
+const maxHp = (m) => m.stats.hp * 2 + 60;
+const power = (m) => Math.max(m.stats.attack, m.stats["special-attack"]);
+const bulk = (m) => (m.stats.defense + m.stats["special-defense"]) / 2;
+
+// Fast, deterministic battle: the faster Pokemon hits first, and each hit uses its best type matchup.
+function simulate(a, b) {
+  const maxA = maxHp(a), maxB = maxHp(b);
+  let hpA = maxA, hpB = maxB;
+  const steps = [];
+  const order = a.stats.speed >= b.stats.speed ? ["a", "b"] : ["b", "a"];
+  for (let round = 0; round < 12 && hpA > 0 && hpB > 0; round++) {
+    for (const who of order) {
+      if (hpA <= 0 || hpB <= 0) break;
+      const att = who === "a" ? a : b, def = who === "a" ? b : a;
+      const mult = best(att, def);
+      const dmg = mult === 0 ? 0 : Math.max(1, Math.round((power(att) / bulk(def)) * 30 * mult));
+      if (who === "a") hpB = Math.max(0, hpB - dmg); else hpA = Math.max(0, hpA - dmg);
+      steps.push({ who, name: att.name, mult, dmg, pctA: (hpA / maxA) * 100, pctB: (hpB / maxB) * 100 });
+    }
+  }
+  const win = hpB <= 0 ? true : hpA <= 0 ? false : hpA / maxA > hpB / maxB;
+  return { steps, win };
+}
+// </sim>
+
+function memberFrom(p) {
+  return {
+    id: p.id, name: p.name.replace(/-/g, " "),
+    art: p.sprites.other["official-artwork"].front_default || p.sprites.front_default,
+    types: p.types.map((t) => t.type.name),
+    stats: Object.fromEntries(p.stats.map((s) => [s.stat.name, s.base_stat])),
+  };
+}
+
+const typeBadges = (m) => m.types.map((t) => `<span class="type" style="background:${TYPE_COLORS[t]}">${t}</span>`).join("");
+
+function renderBattle() {
+  battle.sel = Math.max(0, Math.min(battle.sel, team.length - 1));
+  const foe = battle.foe, ally = team[battle.sel];
+  if (battle.state === "choose" || battle.state === "loading") {
+    $("foe-hp").style.width = "100%";
+    $("ally-hp").style.width = "100%";
+  }
+  $("foe-img").hidden = !foe;
+  if (foe) { $("foe-img").src = foe.art; $("foe-img").alt = foe.name; }
+  $("foe-name").textContent = foe ? foe.name : "Loading…";
+  $("foe-types").innerHTML = foe ? typeBadges(foe) : "";
+  $("ally-img").hidden = !ally;
+  if (ally) { $("ally-img").src = ally.art; $("ally-img").alt = ally.name; }
+  $("ally-name").textContent = ally ? ally.name : "Add Pokémon to your team!";
+  $("ally-types").innerHTML = ally ? typeBadges(ally) : "";
+
+  const showOdds = foe && typesReady();
+  $("picker").innerHTML = team.map((m, i) => {
+    const atk = showOdds ? best(m, foe) : null, def = showOdds ? best(foe, m) : null;
+    return `<button type="button" class="pick ${i === battle.sel ? "sel" : ""}" data-i="${i}">
+      <img src="${m.art}" alt=""><span>${m.name}</span>` +
+      (showOdds ? `<small class="${atk > 1 ? "good" : atk < 1 ? "bad" : ""}">hits ${fmt(atk)}</small>
+      <small class="${def > 1 ? "bad" : def < 1 ? "good" : ""}">takes ${fmt(def)}</small>` : "") + `</button>`;
+  }).join("");
+
+  $("battle-stats").innerHTML = `<span class="chip">Wins <b>${battle.wins}</b></span>` +
+    `<span class="chip">Losses <b>${battle.losses}</b></span><span class="chip">Streak <b>${battle.streak}</b></span>`;
+  $("battle-go").hidden = !(battle.state === "choose" && team.length);
+  $("battle-next").hidden = !(battle.state === "done" || battle.state === "error");
+  if (battle.state === "choose") {
+    $("battle-log").textContent = team.length
+      ? "Green numbers are good for you. Pick the best match-up!"
+      : "Add at least one Pokémon to your team to start testing.";
+  }
+}
+
+async function newFoe() {
+  const token = ++battle.round;
+  battle.state = "loading"; battle.foe = null;
+  renderBattle();
+  $("battle-log").textContent = "A wild Pokémon is approaching…";
+  try {
+    const p = await api("pokemon/" + (Math.floor(Math.random() * MAX_POKEMON) + 1));
+    if (token !== battle.round) return;
+    battle.foe = memberFrom(p);
+    battle.state = "choose";
+  } catch (err) {
+    if (token !== battle.round) return;
+    battle.state = "error";
+    $("battle-log").textContent = "Couldn't find a wild Pokémon. Press NEXT FOE to try again.";
+  }
+  renderBattle();
+}
+
+function moveSel(dir) {
+  if (battle.state !== "choose" || !team.length) return;
+  battle.sel = (battle.sel + dir + team.length) % team.length;
+  renderBattle();
+  $("battle").scrollIntoView({ block: "nearest", behavior: "smooth" });
+}
+
+async function fight() {
+  if (battle.state !== "choose" || !team.length) return;
+  if (!typesReady()) { $("battle-log").textContent = "Still loading type data. Try again in a second!"; return; }
+  battle.state = "fighting";
+  renderBattle();
+  const ally = team[battle.sel], foe = battle.foe;
+  const { steps, win } = simulate(ally, foe);
+  $("battle-log").innerHTML = `<div>${ally.name} vs ${foe.name}!</div>`;
+  for (const s of steps) {
+    await sleep(800);
+    $("ally-hp").style.width = s.pctA + "%";
+    $("foe-hp").style.width = s.pctB + "%";
+    const note = s.mult === 0 ? " It had no effect!" : s.mult >= 2 ? " Super effective!" : s.mult < 1 ? " Not very effective..." : "";
+    $("battle-log").insertAdjacentHTML("beforeend", `<div>${s.name} hits for ${s.dmg}.${note}</div>`);
+    sfx("hit");
+  }
+  await sleep(700);
+  battle.state = "done";
+  if (win) { battle.wins++; battle.streak++; sfx("win"); } else { battle.losses++; battle.streak = 0; sfx("lose"); }
+  $("battle-log").insertAdjacentHTML("beforeend",
+    `<div><b>${win ? ally.name + " wins! Your team passed this test." : ally.name + " fainted. Try a better match-up!"}</b></div>`);
+  renderBattle();
+}
+
+$("picker").addEventListener("click", (e) => {
+  const btn = e.target.closest(".pick");
+  if (btn && battle.state === "choose") { battle.sel = Number(btn.dataset.i); renderBattle(); }
+});
+$("battle-go").addEventListener("click", fight);
+$("battle-next").addEventListener("click", newFoe);
+
+// D-pad: left/right choose a Pokemon, middle sends it out, up/down scroll the screen
+$("dpad-left").addEventListener("click", () => moveSel(-1));
+$("dpad-right").addEventListener("click", () => moveSel(1));
+$("dpad-mid").addEventListener("click", () => { $("battle").scrollIntoView({ block: "nearest", behavior: "smooth" }); fight(); });
+$("dpad-up").addEventListener("click", () => window.scrollBy({ top: -260, behavior: "smooth" }));
+$("dpad-down").addEventListener("click", () => window.scrollBy({ top: 260, behavior: "smooth" }));
+document.addEventListener("keydown", (e) => {
+  if (/INPUT|TEXTAREA/.test(e.target.tagName)) return; // don't steal arrows while typing
+  if (e.key === "ArrowLeft") moveSel(-1);
+  else if (e.key === "ArrowRight") moveSel(1);
+});
+
+renderBattle();
+newFoe();
+
 // ---------- mini game: Who's That Pokemon? ----------
-const game = { p: null, tries: 0, over: true, score: 0, streak: 0, best: 0, round: 0 };
+const game = { started: false, p: null, tries: 0, over: true, score: 0, streak: 0, best: 0, round: 0 };
 try { game.best = Number(localStorage.getItem("teamup-best")) || 0; } catch (e) { /* storage may be blocked */ }
 
 // "Mr. Mime" -> "mrmime", so spaces, dots and dashes don't matter when guessing
@@ -267,7 +420,6 @@ function gameButtons() {
   $("game-guess").hidden = game.over;
   $("game-skip").hidden = game.over;
   $("game-next").hidden = !game.over;
-  $("game-add").hidden = !(game.over && game.p);
 }
 
 async function newRound() {
@@ -330,15 +482,17 @@ $("game-form").addEventListener("submit", (e) => {
 
 $("game-skip").addEventListener("click", () => { if (game.p && !game.over) endRound(false); });
 $("game-next").addEventListener("click", newRound);
-$("game-add").addEventListener("click", async () => {
-  if (!game.p) return;
-  if (team.length >= MAX_TEAM) return gameText("Your team is full! Remove someone first.");
-  await addPokemon(game.p.id);
-  if (team.some((m) => m.id === game.p.id)) gameText(game.p.shown + " joined your team!");
-});
+
+// The game unlocks once all 6 team slots are filled (and locks again if you remove someone).
+function updateGameLock() {
+  const full = team.length >= MAX_TEAM;
+  $("game-lock").hidden = full;
+  $("game-body").hidden = !full;
+  $("game-lock").textContent = `Locked! Pick all ${MAX_TEAM} Pokémon for your team to play. (${team.length}/${MAX_TEAM})`;
+  if (full && !game.started) { game.started = true; newRound(); }
+}
 
 gameStats();
-newRound();
 
 // ---------- handheld buttons ----------
 $("btn-a").addEventListener("click", () => addPokemon(Math.floor(Math.random() * MAX_POKEMON) + 1)); // A: add random
@@ -348,6 +502,6 @@ $("btn-select").addEventListener("click", () => { sfx("remove"); team = []; setS
 
 try { team = JSON.parse(localStorage.getItem("teamup-team")) || []; } catch (e) { team = []; }
 update();
-loadTypes().then(renderGrid).catch(() => {
+loadTypes().then(() => { renderGrid(); renderBattle(); }).catch(() => {
   $("grid").innerHTML = `<p class="hint">Couldn't load type data. Check your internet and refresh.</p>`;
 });
