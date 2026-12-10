@@ -53,26 +53,59 @@
           </section>
         </div>
 
+        <section class="panel battle" id="battle">
+          <h2>Test your team</h2>
+          <p class="hint">A wild Pokémon appears! Choose who to send out with ◀ ▶ on the D-pad (or the arrow keys), then press the middle button or SEND OUT.</p>
+          <div class="arena">
+            <div class="side">
+              <img id="foe-img" alt="" hidden>
+              <div class="nm" id="foe-name">Loading…</div>
+              <div id="foe-types"></div>
+              <div class="hpbar"><i id="foe-hp"></i></div>
+            </div>
+            <div class="vs">VS</div>
+            <div class="side">
+              <img id="ally-img" alt="" hidden>
+              <div class="nm" id="ally-name">?</div>
+              <div id="ally-types"></div>
+              <div class="hpbar"><i id="ally-hp"></i></div>
+            </div>
+          </div>
+          <div id="picker"></div>
+          <div id="battle-stats"></div>
+          <div id="battle-log" aria-live="polite"></div>
+          <div class="battle-btns">
+            <button type="button" id="battle-go" class="btn-add">SEND OUT!</button>
+            <button type="button" id="battle-next" hidden>NEXT FOE</button>
+          </div>
+        </section>
+
         <section class="panel game">
           <h2>Who's that Pokémon?</h2>
-          <p class="hint">Guess the silhouette. 3 tries: 3, 2, or 1 points.</p>
-          <div id="game-art"><img id="game-img" alt="Silhouette of a mystery Pokémon" hidden></div>
-          <div id="game-stats"></div>
-          <p id="game-msg" role="status"></p>
-          <form id="game-form">
-            <input id="game-guess" type="text" placeholder="Your guess" aria-label="Your guess" autocomplete="off">
-            <button type="submit" class="btn-add" id="game-go">GUESS</button>
-            <button type="button" id="game-skip" class="btn-random">GIVE UP</button>
-            <button type="button" id="game-next" hidden>NEXT</button>
-            <button type="button" id="game-add" class="btn-random" hidden>ADD TO TEAM</button>
-          </form>
+          <p id="game-lock" class="hint">Locked! Pick all 6 Pokémon for your team to play. (0/6)</p>
+          <div id="game-body" hidden>
+            <p class="hint">Team complete! Guess the silhouette. 3 tries: 3, 2, or 1 points.</p>
+            <div id="game-art"><img id="game-img" alt="Silhouette of a mystery Pokémon" hidden></div>
+            <div id="game-stats"></div>
+            <p id="game-msg" role="status"></p>
+            <form id="game-form">
+              <input id="game-guess" type="text" placeholder="Your guess" aria-label="Your guess" autocomplete="off">
+              <button type="submit" class="btn-add" id="game-go">GUESS</button>
+              <button type="button" id="game-skip" class="btn-random">GIVE UP</button>
+              <button type="button" id="game-next" hidden>NEXT</button>
+            </form>
+          </div>
         </section>
       </div>
     </div>
 
     <div class="controls">
-      <div class="dpad" aria-hidden="true">
-        <span class="up">▲</span><span class="left">◀</span><span class="mid"></span><span class="right">▶</span><span class="down">▼</span>
+      <div class="dpad">
+        <button type="button" id="dpad-up" class="up" aria-label="Scroll up">▲</button>
+        <button type="button" id="dpad-left" class="left" aria-label="Select previous Pokémon">◀</button>
+        <button type="button" id="dpad-mid" class="mid" aria-label="Send out selected Pokémon">●</button>
+        <button type="button" id="dpad-right" class="right" aria-label="Select next Pokémon">▶</button>
+        <button type="button" id="dpad-down" class="down" aria-label="Scroll down">▼</button>
       </div>
       <div class="pills">
         <button type="button" id="btn-select" class="pill">SELECT<small>clear</small></button>
