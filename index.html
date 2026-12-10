@@ -11,9 +11,8 @@
 <body>
   <div class="device">
     <div class="top-bar">
-      <span class="lens" aria-hidden="true"></span>
-      <span class="dot r" aria-hidden="true"></span><span class="dot y" aria-hidden="true"></span><span class="dot g" aria-hidden="true"></span>
-      <span class="brand">TEAM UP!</span>
+      <span class="switch-label" aria-hidden="true">OFF &#9666; ON &#9656;</span>
+      <span class="switch" aria-hidden="true"></span>
       <div class="audio">
         <button type="button" id="music-btn" class="tog" aria-pressed="false">♪ MUSIC</button>
         <button type="button" id="sfx-btn" class="tog" aria-pressed="true">SFX</button>
@@ -21,8 +20,9 @@
     </div>
 
     <div class="bezel">
+      <div class="bezel-top"><span><i class="led" aria-hidden="true"></i>BATTERY</span><span>DOT MATRIX WITH STEREO SOUND</span></div>
       <div class="lcd">
-        <div class="boot" aria-hidden="true">BOOTING POKéDEX…</div>
+        <div class="boot" aria-hidden="true"><span>TEAM UP!</span></div>
 
         <h1>Team builder</h1>
         <p class="tagline">Pick up to 6 Pokémon and see how well they work together.</p>
@@ -99,6 +99,8 @@
       </div>
     </div>
 
+    <div class="logo" aria-hidden="true"><i>Pokémon</i> <b><span>T</span><span>E</span><span>A</span><span>M</span> <span>U</span><span>P</span><span>!</span></b></div>
+
     <div class="controls">
       <div class="dpad">
         <button type="button" id="dpad-up" class="up" aria-label="Scroll up">▲</button>
@@ -107,15 +109,17 @@
         <button type="button" id="dpad-right" class="right" aria-label="Select next Pokémon">▶</button>
         <button type="button" id="dpad-down" class="down" aria-label="Scroll down">▼</button>
       </div>
-      <div class="pills">
-        <button type="button" id="btn-select" class="pill">SELECT<small>clear</small></button>
-        <button type="button" id="btn-start" class="pill">START<small>search</small></button>
-      </div>
       <div class="ab">
-        <button type="button" id="btn-b" class="round" aria-label="B: remove last Pokémon">B</button>
-        <button type="button" id="btn-a" class="round" aria-label="A: add a random Pokémon">A</button>
+        <div class="ab-item"><button type="button" id="btn-b" class="round" aria-label="B: remove last Pokémon"></button><span class="lbl">B</span></div>
+        <div class="ab-item"><button type="button" id="btn-a" class="round" aria-label="A: add a random Pokémon"></button><span class="lbl">A</span></div>
+      </div>
+      <div class="pills">
+        <div class="pill-item"><button type="button" id="btn-select" class="pill" aria-label="SELECT: clear team"></button><span class="lbl">SELECT</span></div>
+        <div class="pill-item"><button type="button" id="btn-start" class="pill" aria-label="START: jump to search"></button><span class="lbl">START</span></div>
       </div>
     </div>
+
+    <div class="speaker" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
 
     <p class="credit">Data from <a href="https://pokeapi.co">PokeAPI</a>. Pokémon and Pokémon character names are trademarks of Nintendo.</p>
   </div>
