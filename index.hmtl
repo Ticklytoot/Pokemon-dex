@@ -19,3 +19,60 @@
         <button type="button" id="sfx-btn" class="tog" aria-pressed="true">SFX</button>
       </div>
     </div>
+
+    <div class="bezel">
+      <div class="lcd">
+        <div class="boot" aria-hidden="true">BOOTING POKéDEX…</div>
+
+        <h1>Team builder</h1>
+        <p class="tagline">Pick up to 6 Pokémon and see how well they work together.</p>
+
+        <form id="add-form">
+          <input id="search" type="text" placeholder="Name or number, e.g. eevee" aria-label="Pokémon name or number">
+          <button type="submit" class="btn-add">ADD</button>
+          <button type="button" id="random" class="btn-random">RANDOM</button>
+        </form>
+        <p id="status" role="status"></p>
+
+        <section id="team" aria-label="Your team"></section>
+
+        <div class="panels">
+          <section class="panel">
+            <h2>Team stats</h2>
+            <p class="hint">Average base stats. Hover a dot for the number.</p>
+            <div id="radar"></div>
+            <div id="chips"></div>
+          </section>
+
+          <section class="panel">
+            <h2>Type coverage</h2>
+            <p class="hint">How your team handles each attacking type.</p>
+            <div id="insight"></div>
+            <div id="grid"></div>
+            <div class="legend"><span class="key danger"></span>mostly weak <span class="key safe"></span>mostly resists <span class="key"></span>even</div>
+          </section>
+        </div>
+      </div>
+    </div>
+
+    <div class="controls">
+      <div class="dpad" aria-hidden="true">
+        <span class="up">▲</span><span class="left">◀</span><span class="mid"></span><span class="right">▶</span><span class="down">▼</span>
+      </div>
+      <div class="pills">
+        <button type="button" id="btn-select" class="pill">SELECT<small>clear</small></button>
+        <button type="button" id="btn-start" class="pill">START<small>search</small></button>
+      </div>
+      <div class="ab">
+        <button type="button" id="btn-b" class="round" aria-label="B: remove last Pokémon">B</button>
+        <button type="button" id="btn-a" class="round" aria-label="A: add a random Pokémon">A</button>
+      </div>
+    </div>
+
+    <p class="credit">Data from <a href="https://pokeapi.co">PokeAPI</a>. Pokémon and Pokémon character names are trademarks of Nintendo.</p>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+  <script src="teambuilder.js" charset="utf-8"></script>
+</body>
+</html>
