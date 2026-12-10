@@ -3,6 +3,7 @@
 // If anything crashes, say so on screen instead of silently getting stuck.
 window.addEventListener("error", (e) => {
   const el = document.getElementById("status");
+  const lcd = document.getElementById("lcd"); if (lcd) lcd.dataset.tab = "team";
   if (el) el.textContent = "Oops, something broke: " + e.message + ". Make sure index.html, teambuilder.css and teambuilder.js are ALL the newest versions, then hard refresh.";
 });
 
@@ -257,7 +258,9 @@ function update() {
   renderTeam();
   renderRadar();
   renderGrid();
+  renderBattle();
   updateGameLock();
+  $("tab-team").textContent = "TEAM " + team.length + "/" + MAX_TEAM;
 }
 
 $("add-form").addEventListener("submit", (e) => {
@@ -270,6 +273,26 @@ $("team").addEventListener("click", (e) => {
   if (btn) { sfx("remove"); team.splice(Number(btn.dataset.i), 1); setStatus(""); update(); }
 });
 
+
+// ---------- screen tabs ----------
+const TABS = ["team", "stats", "types", "battle", "guess"];
+const activeTab = () => $("lcd").dataset.tab;
+function showTab(name) {
+  $("lcd").dataset.tab = name;
+  TABS.forEach((t) => $("tab-" + t).setAttribute("aria-selected", String(t === name)));
+  try { localStorage.setItem("teamup-tab", name); } catch (e) { /* storage may be blocked */ }
+}
+TABS.forEach((t) => $("tab-" + t).addEventListener("click", () => showTab(t)));
+try {
+  const saved = localStorage.getItem("teamup-tab");
+  if (TABS.includes(saved)) showTab(saved);
+} catch (e) { /* no saved tab yet */ }
+
+// ◀ ▶ choose a Pokémon on the battle screen, and switch screens everywhere else
+function nav(dir) {
+  if (activeTab() === "battle" && battle.state === "choose" && team.length) return moveSel(dir);
+  showTab(TABS[(TABS.indexOf(activeTab()) + dir + TABS.length) % TABS.length]);
+}
 
 // ---------- team test: battle a wild Pokemon ----------
 const battle = { foe: null, sel: 0, state: "loading", wins: 0, losses: 0, streak: 0, round: 0 };
@@ -374,7 +397,6 @@ function moveSel(dir) {
   if (battle.state !== "choose" || !team.length) return;
   battle.sel = (battle.sel + dir + team.length) % team.length;
   renderBattle();
-  $("battle").scrollIntoView({ block: "nearest", behavior: "smooth" });
 }
 
 async function fight() {
@@ -409,15 +431,15 @@ $("battle-go").addEventListener("click", fight);
 $("battle-next").addEventListener("click", newFoe);
 
 // D-pad: left/right choose a Pokemon, middle sends it out, up/down scroll the screen
-$("dpad-left").addEventListener("click", () => moveSel(-1));
-$("dpad-right").addEventListener("click", () => moveSel(1));
-$("dpad-mid").addEventListener("click", () => { $("battle").scrollIntoView({ block: "nearest", behavior: "smooth" }); fight(); });
+$("dpad-left").addEventListener("click", () => nav(-1));
+$("dpad-right").addEventListener("click", () => nav(1));
+$("dpad-mid").addEventListener("click", () => { if (activeTab() === "battle") fight(); else showTab("battle"); });
 $("dpad-up").addEventListener("click", () => window.scrollBy({ top: -260, behavior: "smooth" }));
 $("dpad-down").addEventListener("click", () => window.scrollBy({ top: 260, behavior: "smooth" }));
 document.addEventListener("keydown", (e) => {
   if (/INPUT|TEXTAREA/.test(e.target.tagName)) return; // don't steal arrows while typing
-  if (e.key === "ArrowLeft") moveSel(-1);
-  else if (e.key === "ArrowRight") moveSel(1);
+  if (e.key === "ArrowLeft") nav(-1);
+  else if (e.key === "ArrowRight") nav(1);
 });
 
 renderBattle();
@@ -516,10 +538,10 @@ function updateGameLock() {
 gameStats();
 
 // ---------- handheld buttons ----------
-$("btn-a").addEventListener("click", () => addPokemon(Math.floor(Math.random() * MAX_POKEMON) + 1)); // A: add random
-$("btn-b").addEventListener("click", () => { sfx("remove"); team.pop(); setStatus(""); update(); });                 // B: remove last
-$("btn-start").addEventListener("click", () => $("search").focus());                                   // START: jump to search
-$("btn-select").addEventListener("click", () => { sfx("remove"); team = []; setStatus("Team cleared."); update(); }); // SELECT: clear team
+$("btn-a").addEventListener("click", () => { showTab("team"); addPokemon(Math.floor(Math.random() * MAX_POKEMON) + 1); }); // A: add random
+$("btn-b").addEventListener("click", () => { showTab("team"); sfx("remove"); team.pop(); setStatus(""); update(); });                 // B: remove last
+$("btn-start").addEventListener("click", () => { showTab("team"); $("search").focus(); });                                   // START: jump to search
+$("btn-select").addEventListener("click", () => { showTab("team"); sfx("remove"); team = []; setStatus("Team cleared."); update(); }); // SELECT: clear team
 
 try { team = JSON.parse(localStorage.getItem("teamup-team")) || []; } catch (e) { team = []; }
 update();
