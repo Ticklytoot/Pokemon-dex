@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#d10f2e">
+  <meta name="theme-color" content="#FF6082">
   <title>Team Up! Pokémon Team Builder</title>
   <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="teambuilder.css">
@@ -52,6 +52,21 @@
             <div class="legend"><span class="key danger"></span>mostly weak <span class="key safe"></span>mostly resists <span class="key"></span>even</div>
           </section>
         </div>
+
+        <section class="panel game">
+          <h2>Who's that Pokémon?</h2>
+          <p class="hint">Guess the silhouette. 3 tries: 3, 2, or 1 points.</p>
+          <div id="game-art"><img id="game-img" alt="Silhouette of a mystery Pokémon" hidden></div>
+          <div id="game-stats"></div>
+          <p id="game-msg" role="status"></p>
+          <form id="game-form">
+            <input id="game-guess" type="text" placeholder="Your guess" aria-label="Your guess" autocomplete="off">
+            <button type="submit" class="btn-add" id="game-go">GUESS</button>
+            <button type="button" id="game-skip" class="btn-random">GIVE UP</button>
+            <button type="button" id="game-next" hidden>NEXT</button>
+            <button type="button" id="game-add" class="btn-random" hidden>ADD TO TEAM</button>
+          </form>
+        </section>
       </div>
     </div>
 
