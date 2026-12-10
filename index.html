@@ -1,137 +1,78 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Team Up! Pokédex Team Builder</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap">
-<link rel="stylesheet" href="teambuilder.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#d10f2e">
+  <title>Team Up! Pokémon Team Builder</title>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="teambuilder.css">
 </head>
 <body>
-<main class="shell">
-  <div class="top-wrap"><header class="top">
-    <span class="lens"></span><span class="leds"><i class="r"></i><i class="y"></i><i class="b"></i></span>
-    <h1 class="brand">POKéDEX</h1>
-  </header></div>
-
-  <section class="bezel">
-    <div class="bezel-dots"><i></i><i></i></div>
-    <div class="titlebar">
-      <span>TEAM UP!</span>
-      <span class="hud">TEAM <b id="hud-team">0/6</b> WINS <b id="hud-wins">0</b> BEST <b id="hud-best">0</b></span>
-    </div>
-    <div class="tabbar">
-      <div class="tabs" role="tablist">
-        <button class="tab" id="tab-team" role="tab" aria-selected="true">TEAM</button>
-        <button class="tab" id="tab-stats" role="tab" aria-selected="false">STATS</button>
-        <button class="tab" id="tab-types" role="tab" aria-selected="false">TYPES</button>
-        <button class="tab" id="tab-battle" role="tab" aria-selected="false">BATTLE</button>
-        <button class="tab" id="tab-guess" role="tab" aria-selected="false">GUESS</button>
+  <div class="device">
+    <div class="top-bar">
+      <span class="lens" aria-hidden="true"></span>
+      <span class="dot r" aria-hidden="true"></span><span class="dot y" aria-hidden="true"></span><span class="dot g" aria-hidden="true"></span>
+      <span class="brand">TEAM UP!</span>
+      <div class="audio">
+        <button type="button" id="music-btn" class="tog" aria-pressed="false">♪ MUSIC</button>
+        <button type="button" id="sfx-btn" class="tog" aria-pressed="true">SFX</button>
       </div>
-      <button class="help" id="help-btn" aria-label="About this page">?</button>
-    </div>
-    <div class="help-box" id="help" hidden>
-      <b>Team Up!</b> builds a team of up to 6 Pokémon from live <a href="https://pokeapi.co">PokéAPI</a> data.
-      A D3 radar chart shows your team's average stats, and a grid shows which types your team is weak or strong against.
-      Test your team in battle, then fill all 6 slots to unlock the Who's That Pokémon? game.
     </div>
 
-    <div class="screen" id="lcd" data-tab="team">
-      <section data-screen="team">
-        <div class="card"><h2>Add a Pokémon</h2><div class="card-body">
-          <form id="add-form">
-            <input id="search" type="text" placeholder="Name or No." aria-label="Pokémon name or number" autocomplete="off">
-            <button class="btn-add" type="submit">ADD</button>
-            <button class="btn-random" type="button" id="random">RANDOM</button>
-          </form>
-          <p id="status" role="status"></p>
-        </div></div>
-        <div class="card"><h2>Your team</h2><div class="card-body"><div id="team"></div></div></div>
-      </section>
+    <div class="bezel">
+      <div class="lcd">
+        <div class="boot" aria-hidden="true">BOOTING POKéDEX…</div>
 
-      <section data-screen="stats">
-        <div class="card"><h2>Team stats</h2><div class="card-body"><div id="radar"></div><div id="chips"></div></div></div>
-      </section>
+        <h1>Team builder</h1>
+        <p class="tagline">Pick up to 6 Pokémon and see how well they work together.</p>
 
-      <section data-screen="types">
-        <div class="card"><h2>Type coverage</h2><div class="card-body">
-          <p id="insight"></p><div id="grid"></div>
-          <p class="legend"><span class="key danger"></span>weak <span class="key safe"></span>resists</p>
-        </div></div>
-      </section>
+        <form id="add-form">
+          <input id="search" type="text" placeholder="Name or number, e.g. eevee" aria-label="Pokémon name or number">
+          <button type="submit" class="btn-add">ADD</button>
+          <button type="button" id="random" class="btn-random">RANDOM</button>
+        </form>
+        <p id="status" role="status"></p>
 
-      <section data-screen="battle">
-        <div class="card"><h2>Team test</h2><div class="card-body">
-          <div class="arena">
-            <div class="side"><img id="ally-img" alt="" hidden><div class="nm" id="ally-name"></div><div id="ally-types"></div><div class="hpbar"><i id="ally-hp"></i></div></div>
-            <div class="vs">VS</div>
-            <div class="side"><img id="foe-img" alt="" hidden><div class="nm" id="foe-name"></div><div id="foe-types"></div><div class="hpbar"><i id="foe-hp"></i></div></div>
-          </div>
-          <div id="picker"></div>
-          <div id="battle-stats"></div>
-          <div id="battle-log" role="log"></div>
-          <div class="battle-btns">
-            <button class="btn-add" id="battle-go" type="button">GO!</button>
-            <button class="btn-random" id="battle-next" type="button">NEXT FOE</button>
-          </div>
-        </div></div>
-      </section>
+        <section id="team" aria-label="Your team"></section>
 
-      <section data-screen="guess">
-        <div class="card"><h2>Who's that Pokémon?</h2><div class="card-body">
-          <p class="hint" id="game-lock"></p>
-          <div id="game-body">
-            <div id="game-stats"></div>
-            <div id="game-art"><img id="game-img" alt="Mystery Pokémon silhouette" hidden></div>
-            <p id="game-msg"></p>
-            <form id="game-form">
-              <input id="game-guess" type="text" placeholder="Your guess" aria-label="Your guess" autocomplete="off">
-              <button class="btn-add" id="game-go" type="submit">GUESS</button>
-              <button id="game-skip" type="button">SKIP</button>
-              <button class="btn-random" id="game-next" type="button">NEXT</button>
-            </form>
-          </div>
-        </div></div>
-      </section>
+        <div class="panels">
+          <section class="panel">
+            <h2>Team stats</h2>
+            <p class="hint">Average base stats. Hover a dot for the number.</p>
+            <div id="radar"></div>
+            <div id="chips"></div>
+          </section>
+
+          <section class="panel">
+            <h2>Type coverage</h2>
+            <p class="hint">How your team handles each attacking type.</p>
+            <div id="insight"></div>
+            <div id="grid"></div>
+            <div class="legend"><span class="key danger"></span>mostly weak <span class="key safe"></span>mostly resists <span class="key"></span>even</div>
+          </section>
+        </div>
+      </div>
     </div>
 
-    <div class="hints"><span><kbd>◀▶</kbd>PAGE</span><span><kbd>A</kbd>ADD</span><span><kbd>B</kbd>REMOVE</span><span><kbd>START</kbd>SEARCH</span><span><kbd>SELECT</kbd>CLEAR</span></div>
-    <div class="bezel-foot"><i class="dot"></i><span class="vent"></span></div>
-  </section>
-
-  <div class="controls">
-    <div class="dpad">
-      <button id="dpad-up" aria-label="Scroll up">▲</button>
-      <button id="dpad-left" aria-label="Previous">◀</button>
-      <button id="dpad-mid" aria-label="Battle"></button>
-      <button id="dpad-right" aria-label="Next">▶</button>
-      <button id="dpad-down" aria-label="Scroll down">▼</button>
-    </div>
-    <div class="center">
+    <div class="controls">
+      <div class="dpad" aria-hidden="true">
+        <span class="up">▲</span><span class="left">◀</span><span class="mid"></span><span class="right">▶</span><span class="down">▼</span>
+      </div>
       <div class="pills">
-        <div><button class="pill" id="btn-select" aria-label="Select: clear team"></button><small>SELECT</small></div>
-        <div><button class="pill" id="btn-start" aria-label="Start: search"></button><small>START</small></div>
+        <button type="button" id="btn-select" class="pill">SELECT<small>clear</small></button>
+        <button type="button" id="btn-start" class="pill">START<small>search</small></button>
       </div>
-      <div class="toggles">
-        <button class="tog" id="music-btn" aria-pressed="false">♪ MUSIC</button>
-        <button class="tog" id="sfx-btn" aria-pressed="true">SFX</button>
+      <div class="ab">
+        <button type="button" id="btn-b" class="round" aria-label="B: remove last Pokémon">B</button>
+        <button type="button" id="btn-a" class="round" aria-label="A: add a random Pokémon">A</button>
       </div>
     </div>
-    <div class="ab">
-      <button class="round a" id="btn-a" aria-label="A: add random">A</button>
-      <button class="round b" id="btn-b" aria-label="B: remove last">B</button>
-    </div>
-  </div>
-  <p class="credit">Data from <a href="https://pokeapi.co">PokéAPI</a>. Chart by <a href="https://d3js.org">D3</a>. Pokémon and Pokémon character names are trademarks of Nintendo.</p>
-</main>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
-<script src="teambuilder.js"></script>
-<script>
-  // Up/down on the D-pad scroll the screen
-  document.getElementById("dpad-up").addEventListener("click", () => document.getElementById("lcd").scrollBy({ top: -160, behavior: "smooth" }));
-  document.getElementById("dpad-down").addEventListener("click", () => document.getElementById("lcd").scrollBy({ top: 160, behavior: "smooth" }));
-</script>
+    <p class="credit">Data from <a href="https://pokeapi.co">PokeAPI</a>. Pokémon and Pokémon character names are trademarks of Nintendo.</p>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+  <script src="teambuilder.js" charset="utf-8"></script>
 </body>
 </html>
