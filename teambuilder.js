@@ -1,5 +1,11 @@
 // Team Up! Pokemon team builder. Live data from PokeAPI (https://pokeapi.co), chart drawn with d3.js.
 
+// If anything crashes, say so on screen instead of silently getting stuck.
+window.addEventListener("error", (e) => {
+  const el = document.getElementById("status");
+  if (el) el.textContent = "Oops, something broke: " + e.message + ". Make sure index.html, teambuilder.css and teambuilder.js are ALL the newest versions, then hard refresh.";
+});
+
 const API = "https://pokeapi.co/api/v2/";
 const MAX_TEAM = 6;
 const MAX_POKEMON = 1025;
@@ -96,14 +102,29 @@ async function api(path) {
 }
 
 async function loadTypes() {
-  await Promise.all(TYPES.map(async (t) => {
-    const r = (await api("type/" + t)).damage_relations;
-    typeData[t] = {
-      double: r.double_damage_from.map((x) => x.name),
-      half: r.half_damage_from.map((x) => x.name),
-      none: r.no_damage_from.map((x) => x.name),
-    };
-  }));
+  // Type matchups never change, so reuse a saved copy if we have one.
+  try {
+    const cached = JSON.parse(localStorage.getItem("teamup-types"));
+    if (cached && TYPES.every((t) => cached[t])) { Object.assign(typeData, cached); return; }
+  } catch (e) { /* no cache yet */ }
+
+  let todo = TYPES.slice();
+  for (let attempt = 0; attempt < 5 && todo.length; attempt++) {
+    await Promise.all(todo.map(async (t) => {
+      try {
+        const r = (await api("type/" + t)).damage_relations;
+        typeData[t] = {
+          double: r.double_damage_from.map((x) => x.name),
+          half: r.half_damage_from.map((x) => x.name),
+          none: r.no_damage_from.map((x) => x.name),
+        };
+      } catch (e) { /* retry below */ }
+    }));
+    todo = TYPES.filter((t) => !typeData[t]);
+    if (todo.length) await new Promise((r) => setTimeout(r, 800));
+  }
+  if (todo.length) throw new Error("types");
+  try { localStorage.setItem("teamup-types", JSON.stringify(typeData)); } catch (e) { /* ignore */ }
 }
 
 async function addPokemon(query) {
@@ -503,5 +524,10 @@ $("btn-select").addEventListener("click", () => { sfx("remove"); team = []; setS
 try { team = JSON.parse(localStorage.getItem("teamup-team")) || []; } catch (e) { team = []; }
 update();
 loadTypes().then(() => { renderGrid(); renderBattle(); }).catch(() => {
-  $("grid").innerHTML = `<p class="hint">Couldn't load type data. Check your internet and refresh.</p>`;
+  $("grid").innerHTML = `<p class="hint">Couldn't load type data. Check your internet, then hard refresh (Cmd+Shift+R).</p>`;
 });
+setTimeout(() => {
+  if (!typesReady() && $("grid").textContent.includes("Loading")) {
+    $("grid").innerHTML = `<p class="hint">Still loading… Check your internet, make sure all 3 files are updated, then hard refresh (Cmd+Shift+R).</p>`;
+  }
+}, 8000);
