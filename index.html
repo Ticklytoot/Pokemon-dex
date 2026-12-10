@@ -21,30 +21,39 @@
 
     <div class="bezel">
       <div class="bezel-top"><span><i class="led" aria-hidden="true"></i>BATTERY</span><span>DOT MATRIX WITH STEREO SOUND</span></div>
-      <div class="lcd">
+      <div class="lcd" id="lcd" data-tab="team">
         <div class="boot" aria-hidden="true"><span>TEAM UP!</span></div>
 
-        <h1>Team builder</h1>
-        <p class="tagline">Pick up to 6 Pokémon and see how well they work together.</p>
+        <nav class="tabs" role="tablist" aria-label="Screens">
+          <button type="button" role="tab" class="tab" id="tab-team" data-tab="team" aria-selected="true">TEAM</button>
+          <button type="button" role="tab" class="tab" id="tab-stats" data-tab="stats" aria-selected="false">STATS</button>
+          <button type="button" role="tab" class="tab" id="tab-types" data-tab="types" aria-selected="false">TYPES</button>
+          <button type="button" role="tab" class="tab" id="tab-battle" data-tab="battle" aria-selected="false">BATTLE</button>
+          <button type="button" role="tab" class="tab" id="tab-guess" data-tab="guess" aria-selected="false">GUESS</button>
+        </nav>
 
-        <form id="add-form">
+
+        <h1 data-screen="team">Team builder</h1>
+        <p class="tagline" data-screen="team">Pick up to 6 Pokémon and see how well they work together.</p>
+
+        <form id="add-form" data-screen="team">
           <input id="search" type="text" placeholder="Name or number, e.g. eevee" aria-label="Pokémon name or number">
           <button type="submit" class="btn-add">ADD</button>
           <button type="button" id="random" class="btn-random">RANDOM</button>
         </form>
-        <p id="status" role="status"></p>
+        <p id="status" role="status" data-screen="team"></p>
 
-        <section id="team" aria-label="Your team"></section>
+        <section id="team" aria-label="Your team" data-screen="team"></section>
 
         <div class="panels">
-          <section class="panel">
+          <section class="panel" data-screen="stats">
             <h2>Team stats</h2>
             <p class="hint">Average base stats. Hover a dot for the number.</p>
             <div id="radar"></div>
             <div id="chips"></div>
           </section>
 
-          <section class="panel">
+          <section class="panel" data-screen="types">
             <h2>Type coverage</h2>
             <p class="hint">How your team handles each attacking type.</p>
             <div id="insight"></div>
@@ -53,7 +62,7 @@
           </section>
         </div>
 
-        <section class="panel battle" id="battle">
+        <section class="panel battle" id="battle" data-screen="battle">
           <h2>Test your team</h2>
           <p class="hint">A wild Pokémon appears! Choose who to send out with ◀ ▶ on the D-pad (or the arrow keys), then press the middle button or SEND OUT.</p>
           <div class="arena">
@@ -80,7 +89,7 @@
           </div>
         </section>
 
-        <section class="panel game">
+        <section class="panel game" data-screen="guess">
           <h2>Who's that Pokémon?</h2>
           <p id="game-lock" class="hint">Locked! Pick all 6 Pokémon for your team to play. (0/6)</p>
           <div id="game-body" hidden>
