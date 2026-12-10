@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#d10f2e">
+  <title>Team Up! Pokémon Team Builder</title>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="teambuilder.css">
+</head>
+<body>
+  <div class="device">
+    <div class="top-bar">
+      <span class="lens" aria-hidden="true"></span>
+      <span class="dot r" aria-hidden="true"></span><span class="dot y" aria-hidden="true"></span><span class="dot g" aria-hidden="true"></span>
+      <span class="brand">TEAM UP!</span>
+    </div>
+
+    <div class="bezel">
+      <div class="lcd">
+        <div class="boot" aria-hidden="true">BOOTING POKéDEX…</div>
+
+        <h1>Team builder</h1>
+        <p class="tagline">Pick up to 6 Pokémon and see how well they work together.</p>
+
+        <form id="add-form">
+          <input id="search" type="text" placeholder="Name or number, e.g. eevee" aria-label="Pokémon name or number">
+          <button type="submit" class="btn-add">ADD</button>
+          <button type="button" id="random" class="btn-random">RANDOM</button>
+        </form>
+        <p id="status" role="status"></p>
+
+        <section id="team" aria-label="Your team"></section>
